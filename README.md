@@ -39,22 +39,6 @@ SRA002 and SRA003 have no code fix. Whether to retry, raise the limit or give up
 
 ## What it finds
 
-**My own applications.** Eleven private repositories that use the SDK, built with the analyzers attached from the
-outside. Every finding was read by hand.
-
-| Versions | Findings | Correct | Wrong | Known misses |
-|---|---|---|---|---|
-| Eleven repositories today | 3 (two SRA002, one SRA003) | 3 | 0 | 1 |
-| Six of them just before their stop reason handling was repaired | 5, in four repositories (one SRA001, two SRA002, two SRA003) | 5 | 0 | 2 |
-
-Two of today's three findings were real defects, now with a test and a pull request each. One application logged a
-cut-off answer as invalid JSON. One benchmark counted a cut-off answer as the model getting every field wrong and
-reported zero errors. The third accepts unlisted stop reasons, but its parser rejects the broken JSON right after, so
-nothing goes wrong today. That is why SRA003 is a suggestion.
-
-The bug in the opening line is the SRA001 finding. Another application had the same comparison, but it was corrected
-before the first commit, so there is no version to test. Putting it back into that code gives three SRA001 warnings.
-
 **Public code.** 309 C# files from 216 public repositories, found with GitHub code search and analysed one file at a time without
 building them. 209 of them handle a response.
 
@@ -73,7 +57,7 @@ application around it, and the SRA002 findings include demos and samples where a
 The rules look at one method at a time and stay quiet when they cannot know.
 
 - `Map(response.StopReason?.ToString())`, with the comparison inside `Map`. This is the most common miss in the public files.
-- A stop reason copied into the application's own response type and compared there. Two of my own applications do this.
+- A stop reason copied into the application's own response type and compared there.
 - A message received as a parameter, or passed on to another method: the check may be on the other side.
 - A stop reason that is only logged. For SRA002 that counts as having looked at it.
 - Raw stream events. A stream collected with `Aggregate()` is covered.
