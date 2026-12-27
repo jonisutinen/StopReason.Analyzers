@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The warning is the point of this project. It is not part of the solution for the same reason. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- Where the analyzers live. Overridable so that a copy of this folder builds outside the repository. -->
+    <AnalyzerSources Condition="'$(AnalyzerSources)' == ''">../../src</AnalyzerSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.17.0" />
+    <ProjectReference Include="$(AnalyzerSources)/StopReason.Analyzers/StopReason.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="$(AnalyzerSources)/StopReason.Analyzers.CodeFixes/StopReason.Analyzers.CodeFixes.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

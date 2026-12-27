@@ -1,0 +1,24 @@
+<Project>
+  <!--
+    Attaches the analyzers to any project without touching its repository:
+      export CustomAfterMicrosoftCommonTargets=/path/to/attach.targets
+    MSBuild reads environment variables as properties, so this works for dotnet build and dotnet format alike.
+  -->
+  <PropertyGroup>
+    <StopReasonAnalyzersDir Condition="'$(StopReasonAnalyzersDir)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'artifacts', 'analyzers'))</StopReasonAnalyzersDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(StopReasonSarifDir)' != ''">
+    <!--
+      Only in a scan: a finding must not stop the build of a project that treats warnings as errors.
+      Never outside it: with these ids listed here, dotnet format reports success and fixes nothing.
+    -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);SRA001;SRA002;SRA003</WarningsNotAsErrors>
+    <ErrorLog>$(StopReasonSarifDir)/$(MSBuildProjectName).$(TargetFramework).sarif,version=2.1</ErrorLog>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <Analyzer Include="$(StopReasonAnalyzersDir)StopReason.Analyzers.dll" />
+    <Analyzer Include="$(StopReasonAnalyzersDir)StopReason.Analyzers.CodeFixes.dll" />
+    <!-- SRA003 is a suggestion, and dotnet build prints no suggestions. EditorConfigFiles, since GlobalAnalyzerConfigFiles is read before this file. -->
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)attach.globalconfig" />
+  </ItemGroup>
+</Project>
